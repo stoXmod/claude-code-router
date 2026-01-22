@@ -6,6 +6,18 @@ export class GroqTransformer implements Transformer {
   name = "groq";
 
   async transformRequestIn(request: UnifiedChatRequest): Promise<UnifiedChatRequest> {
+    // Remove reasoning property as Groq doesn't support it
+    if (request.reasoning) {
+      delete request.reasoning;
+    }
+
+    // Remove thinking property from messages as Groq doesn't support it
+    request.messages.forEach((msg: any) => {
+      if (msg.thinking) {
+        delete msg.thinking;
+      }
+    });
+
     request.messages.forEach(msg => {
       if (Array.isArray(msg.content)) {
         (msg.content as MessageContent[]).forEach((item) => {

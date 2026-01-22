@@ -10,6 +10,18 @@ export class OpenrouterTransformer implements Transformer {
   async transformRequestIn(
     request: UnifiedChatRequest
   ): Promise<UnifiedChatRequest> {
+    // Remove reasoning property as most providers don't support it
+    if (request.reasoning) {
+      delete request.reasoning;
+    }
+
+    // Remove thinking property from messages as most providers don't support it
+    request.messages.forEach((msg: any) => {
+      if (msg.thinking) {
+        delete msg.thinking;
+      }
+    });
+
     if (!request.model.includes("claude")) {
       request.messages.forEach((msg) => {
         if (Array.isArray(msg.content)) {
